@@ -43,6 +43,10 @@ const chatbot = ({ flags, ldClient }) => {
 
   const url = 'https://fxbft3m9yf.execute-api.us-east-2.amazonaws.com/default/answer?question='
 
+  // react-chat-widget renders replies with its own markdown-it 8.4.2, which is quadratic on
+  // long whitespace runs (GHSA-6vfc-qv3f-vr6c) and has no fixed widget release.
+  const MAX_RESPONSE_LENGTH = 2000;
+
   async function sendRequest(url) {
     if (personality === 'placeholder') {
       return "Error: Bot not found."
@@ -62,7 +66,7 @@ const chatbot = ({ flags, ldClient }) => {
     console.log(`New message incoming! ${newMessage}`);
     // Now send the message throught the backend API
     const message = await sendRequest(URLify(newMessage));
-    addResponseMessage(message);
+    addResponseMessage(typeof message === 'string' ? message.slice(0, MAX_RESPONSE_LENGTH) : message);
   };
   
   return flags.showChatbot ? (
